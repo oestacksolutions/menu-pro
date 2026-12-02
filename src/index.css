@@ -1,0 +1,11 @@
+﻿@import "tailwindcss";
+
+@layer base {
+  html, body, #root {
+    min-height: 100vh;
+    background-color: var(--color-bg, #09090b);
+    color: var(--color-text, #fafafa);
+    font-family: var(--font-main, 'Inter', system-ui, sans-serif);
+    margin: 0;
+  }
+}
