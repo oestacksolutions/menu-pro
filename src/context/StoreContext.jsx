@@ -40,35 +40,19 @@ export function StoreProvider({ children }) {
   }
 
   async function selectBranch(branch, branchList = branches) {
+    if (!branch?.id) return;
     setCurrentBranch(branch);
     localStorage.setItem('oestack_branch_id', branch.id);
     applyTheme(branch.theme);
     injectPixels(branch.pixels);
-    const catalog = await api.getBranchCatalog(branch.id, true);
-    setCategories(catalog.categories);
-    setProducts(catalog.products);
-    setCoupons(catalog.coupons);
-    api.trackEvent(branch.id, 'page_view');
-
-    const params = new URLSearchParams(window.location.search);
-    const mpStatus = params.get('mp_status');
-    const orderId = params.get('order_id');
-    if (mpStatus === 'approved' && orderId) {
-      try {
-        const order = await api.getOrderById(orderId);
-        if (order && order.payment_status !== 'paid') {
-          await api.confirmOrderPaidAndMetrics(order, catalog.products);
-          const targetBranch = branchList.find((b) => b.id === order.branch_id) || branch;
-          const waText = buildWhatsAppMessage(targetBranch, order, translations.es);
-          const waUrl = `https://wa.me/${targetBranch.whatsapp}?text=${waText}`;
-          setPendingWaRedirect(waUrl);
-          window.open(waUrl, '_blank');
-        }
-      } catch (e) {
-        console.error('Error retorno MP:', e);
-      } finally {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
+    try {
+      const catalog = await api.getBranchCatalog(branch.id, true);
+      setCategories(catalog.categories || []);
+      setProducts(catalog.products || []);
+      setCoupons(catalog.coupons || []);
+      api.trackEvent(branch.id, 'page_view');
+    } catch (err) {
+      console.error('Error cargando catálogo de sucursal:', err);
     }
   }
 

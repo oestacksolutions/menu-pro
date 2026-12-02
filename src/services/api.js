@@ -37,21 +37,22 @@ export function formatARS(amount) {
 export const isBranchOpen = (...args) => isBranchOpenNow(...args);
 
 export function isBranchOpenNow(schedule) {
-  if (!schedule || typeof schedule !== 'object') return true;
   const now = new Date();
-  const dayKey = String(now.getDay());
-  const slot = schedule[dayKey];
-  if (!slot || slot.closed) return false;
-  if (!slot.open || !slot.close) return true;
-
-  const [oh, om] = slot.open.split(':').map(Number);
-  const [ch, cm] = slot.close.split(':').map(Number);
-  const curMins = now.getHours() * 60 + now.getMinutes();
-  const openMins = oh * 60 + om;
-  let closeMins = ch * 60 + cm;
-  if (closeMins <= openMins) closeMins += 24 * 60;
-  const adjustedCur = curMins < openMins && closeMins > 24 * 60 ? curMins + 24 * 60 : curMins;
-  return adjustedCur >= openMins && adjustedCur <= closeMins;
+  const dayIdx = now.getDay();
+  const slot = schedule && typeof schedule === 'object' ? schedule[String(dayIdx)] : null;
+  const today = slot && typeof slot === 'object' ? slot : { open: '12:00', close: '23:59', closed: false };
+  if (!schedule || typeof schedule !== 'object') return { isOpen: true, today, dayIdx };
+  if (!slot || today.closed) return { isOpen: false, today: { ...today, closed: true }, dayIdx };
+  if (!today.open || !today.close) return { isOpen: true, today, dayIdx };
+  const [oh, om] = String(today.open).split(':').map(Number);
+  const [ch, cm] = String(today.close).split(':').map(Number);
+  if ([oh, om, ch, cm].some(Number.isNaN)) return { isOpen: true, today, dayIdx };
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const openM = oh * 60 + om;
+  let closeM = ch * 60 + cm;
+  if (closeM <= openM) closeM += 24 * 60;
+  const adjCur = cur < openM && closeM > 24 * 60 ? cur + 24 * 60 : cur;
+  return { isOpen: adjCur >= openM && adjCur <= closeM, today, dayIdx };
 }
 
 export function getFinalPrice(product, variantDelta = 0, extrasSum = 0) {
