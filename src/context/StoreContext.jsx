@@ -44,7 +44,7 @@ export function StoreProvider({ children }) {
     localStorage.setItem('oestack_branch_id', branch.id);
     applyTheme(branch.theme);
     injectPixels(branch.pixels);
-    const catalog = await api.getBranchCatalog(branch.id, false);
+    const catalog = await api.getBranchCatalog(branch.id, true);
     setCategories(catalog.categories);
     setProducts(catalog.products);
     setCoupons(catalog.coupons);
@@ -80,7 +80,7 @@ export function StoreProvider({ children }) {
       if (fresh) {
         setCurrentBranch(fresh);
         applyTheme(fresh.theme);
-        const catalog = await api.getBranchCatalog(fresh.id, false);
+        const catalog = await api.getBranchCatalog(fresh.id, true);
         setCategories(catalog.categories);
         setProducts(catalog.products);
         setCoupons(catalog.coupons);

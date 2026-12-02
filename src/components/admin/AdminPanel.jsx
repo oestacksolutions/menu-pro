@@ -1,13 +1,14 @@
 ﻿import React, { useState } from 'react';
-import { X, LogOut, Shield, Lock, Palette, Store, BarChart2, Layers } from 'lucide-react';
+import { X, LogOut, Shield, Lock, Palette, Store, BarChart2, Layers, ClipboardList, ArrowLeft } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { api, DAY_NAMES } from '../../services/api';
 import AdminDashboard from './AdminDashboard';
+import AdminOrders from './AdminOrders';
 import CatalogAndCoupons from './CatalogAndCoupons';
 
 const GOOGLE_FONTS = ['Inter', 'Poppins', 'Montserrat', 'Outfit', 'Playfair Display', 'Roboto'];
 
-export default function AdminPanel() {
+export default function AdminPanel({ standalonePage = false, onBackToMenu }) {
   const {
     isAdminOpen, setIsAdminOpen, adminUser, setAdminUser,
     branches, currentBranch, selectBranch, reloadBranchData,
@@ -17,16 +18,20 @@ export default function AdminPanel() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
-  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'catalog' | 'settings'
+  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'orders' | 'catalog' | 'settings'
 
-  // Estado edición sucursal + contraseña
   const [branchDraft, setBranchDraft] = useState(null);
   const [newPassword, setNewPassword] = useState('');
   const [savedNotice, setSavedNotice] = useState('');
 
-  if (!isAdminOpen) return null;
+  if (!standalonePage && !isAdminOpen) return null;
 
-  const activeBranch = branchDraft || currentBranch;
+  const handleClose = () => {
+    setIsAdminOpen(false);
+    if (standalonePage && onBackToMenu) {
+      onBackToMenu();
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -65,15 +70,28 @@ export default function AdminPanel() {
     setTimeout(() => setSavedNotice(''), 2500);
   };
 
+  const containerClass = standalonePage
+    ? 'min-h-screen w-full p-3 md:p-6 flex flex-col'
+    : 'fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6';
+
+  const shellClass = standalonePage
+    ? 'w-full max-w-6xl mx-auto flex-1 rounded-2xl border border-white/15 flex flex-col overflow-hidden shadow-2xl'
+    : 'w-full max-w-6xl h-[92vh] rounded-2xl border border-white/15 flex flex-col overflow-hidden shadow-2xl';
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6">
-      <div
-        className="w-full max-w-6xl h-[92vh] rounded-2xl border border-white/15 flex flex-col overflow-hidden shadow-2xl"
-        style={{ backgroundColor: 'var(--color-surface)' }}
-      >
-        {/* Top bar */}
+    <div className={containerClass}>
+      <div className={shellClass} style={{ backgroundColor: 'var(--color-surface)' }}>
         <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-black/30">
           <div className="flex items-center gap-2.5">
+            {standalonePage && onBackToMenu && (
+              <button
+                type="button"
+                onClick={onBackToMenu}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Carta
+              </button>
+            )}
             <Shield className="w-5 h-5" style={{ color: 'var(--color-primary)' }} />
             <div>
               <h2 className="font-extrabold text-sm md:text-base">Panel Administrativo Multi-Sucursal</h2>
@@ -97,7 +115,7 @@ export default function AdminPanel() {
             )}
             <button
               type="button"
-              onClick={() => setIsAdminOpen(false)}
+              onClick={handleClose}
               className="p-2 rounded-lg hover:bg-white/10 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -105,7 +123,6 @@ export default function AdminPanel() {
           </div>
         </div>
 
-        {/* Login o Contenido */}
         {!adminUser ? (
           <div className="flex-1 flex items-center justify-center p-4">
             <form onSubmit={handleLogin} className="w-full max-w-sm p-6 rounded-2xl bg-black/35 border border-white/10 space-y-4">
@@ -124,11 +141,13 @@ export default function AdminPanel() {
           </div>
         ) : (
           <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Navegación interna + Selector sucursal para super_admin */}
             <div className="px-5 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15 text-xs">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => { setBranchDraft(null); setTab('dashboard'); }} className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold cursor-pointer ${tab === 'dashboard' ? 'text-black' : 'bg-white/5'}`} style={tab === 'dashboard' ? { backgroundColor: 'var(--color-primary)' } : {}}>
                   <BarChart2 className="w-4 h-4" /> Dashboard y QR
+                </button>
+                <button type="button" onClick={() => { setBranchDraft(null); setTab('orders'); }} className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold cursor-pointer ${tab === 'orders' ? 'text-black' : 'bg-white/5'}`} style={tab === 'orders' ? { backgroundColor: 'var(--color-primary)' } : {}}>
+                  <ClipboardList className="w-4 h-4" /> Pedidos
                 </button>
                 <button type="button" onClick={() => { setBranchDraft(null); setTab('catalog'); }} className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold cursor-pointer ${tab === 'catalog' ? 'text-black' : 'bg-white/5'}`} style={tab === 'catalog' ? { backgroundColor: 'var(--color-primary)' } : {}}>
                   <Layers className="w-4 h-4" /> Carta y Cupones
@@ -157,7 +176,7 @@ export default function AdminPanel() {
 
             <div className="flex-1 overflow-y-auto p-5">
               {tab === 'dashboard' && <AdminDashboard branch={currentBranch} products={products} />}
-
+              {tab === 'orders' && <AdminOrders branch={currentBranch} />}
               {tab === 'catalog' && (
                 <CatalogAndCoupons
                   branch={currentBranch}
@@ -167,7 +186,6 @@ export default function AdminPanel() {
                   onRefresh={reloadBranchData}
                 />
               )}
-
               {tab === 'settings' && branchDraft && (
                 <form onSubmit={handleSaveBranchSettings} className="space-y-6 text-xs max-w-4xl">
                   {savedNotice && <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">{savedNotice}</div>}
@@ -200,7 +218,6 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  {/* Paleta de colores y Fuente */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 p-4 rounded-2xl bg-black/30 border border-white/10">
                     <h3 className="col-span-full font-extrabold text-sm">Paleta de Colores y Tipografía</h3>
                     {[
@@ -232,7 +249,6 @@ export default function AdminPanel() {
                     </div>
                   </div>
 
-                  {/* Horarios por día */}
                   <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
                     <h3 className="font-extrabold text-sm">Horarios de Atención</h3>
                     {[1, 2, 3, 4, 5, 6, 0].map((idx) => {
@@ -251,7 +267,6 @@ export default function AdminPanel() {
                     })}
                   </div>
 
-                  {/* Cobros, Píxeles y Contraseña */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-black/30 border border-white/10">
                     <div className="space-y-2">
                       <h3 className="font-extrabold text-sm">Cobros y Mercado Pago</h3>

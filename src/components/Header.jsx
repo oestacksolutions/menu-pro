@@ -9,7 +9,7 @@ export default function Header() {
 
   const { isOpen, today, dayIdx } = isBranchOpen(currentBranch.schedule);
   const dayLabel = (DAY_NAMES[lang] || DAY_NAMES.es)[dayIdx];
-  const hoursLabel = today?.closed ? t.closedNow : `${today.open} - ${today.close}`;
+  const hoursLabel = today?.closed ? t.closedNow : `${today?.open || '--:--'} - ${today?.close || '--:--'}`;
 
   return (
     <header className="relative border-b border-white/10" style={{ backgroundColor: 'var(--color-surface)' }}>

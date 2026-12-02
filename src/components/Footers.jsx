@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { MapPin, Clock, Navigation, MessageCircle, Camera, ShieldCheck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DAY_NAMES } from '../services/api';
@@ -114,7 +114,7 @@ export function MainFooter() {
         </div>
         <div className="pt-2">
           <button
-            onClick={() => setIsAdminOpen(true)}
+            onClick={() => { window.history.pushState({}, '', '/admin'); window.dispatchEvent(new PopStateEvent('popstate')); setIsAdminOpen(true); }}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs opacity-75 hover:opacity-100 cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5" />

@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 
 export default function FiltersBar({ selectedCategory, setSelectedCategory, searchQuery, setSearchQuery, activeFilters, setActiveFilters }) {
   const { categories, t } = useStore();
+  const visibleCategories = (categories || []).filter((c) => c.active !== false);
   const [localInput, setLocalInput] = useState(searchQuery);
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function FiltersBar({ selectedCategory, setSelectedCategory, sear
           >
             {t.allCategories}
           </button>
-          {categories.map((cat) => (
+          {visibleCategories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
